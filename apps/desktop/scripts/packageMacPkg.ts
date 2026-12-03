@@ -2,6 +2,7 @@ import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, realpathSyn
 import { file, write } from "@toonflow/file/bun";
 import { join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
+import brand from "../../../brand.json" with { type: "json" };
 import readMacPackageIdentity from "../src/update/macPackageIdentity";
 
 if (process.platform !== "darwin" || !["x64", "arm64"].includes(process.arch)) {
@@ -51,7 +52,7 @@ const stagingParent = resolve(projectDir, "build/desktop/pkg");
 mkdirSync(stagingParent, { recursive: true });
 const stagingDir = mkdtempSync(join(stagingParent, "payload"));
 const appName = `${desktopConfig.app.name.replace(/ /g, "")}.app`;
-const outputName = `toonflow-${version}-macos-${process.arch}.pkg`;
+const outputName = `${brand.asciiName}-${version}-macos-${process.arch}.pkg`;
 try {
   const tarPath = join(stagingDir, "app.tar");
   await write(tarPath, Bun.zstdDecompressSync(await file(join(artifactDir, archiveName)).arrayBuffer()));

@@ -7,6 +7,7 @@ import { once } from "node:events";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import brand from "../../../../brand.json" with { type: "json" };
 import { downloadPackage, matches, packageAssetName, readInstalledVersion, readPackageManifest, shaPattern, validAsset, type packageAsset, type versionInfo } from "./packageDownload";
 
 const execFileAsync = promisify(execFile);
@@ -36,7 +37,7 @@ export default function createLinuxDebUpdater(resourcesDirectory: string, dataDi
       const info = await getLocalInfo();
       const next = await readPackageManifest(info, "linux");
       // 旧版清单未记录 DEB 摘要；同构建无须更新，不能用缺少校验值的包执行系统安装。
-      if (next.hash !== info.hash && !validAsset(next.deb, `toonflow-${next.version}-linux-${process.arch}.deb`)) {
+      if (next.hash !== info.hash && !validAsset(next.deb, `${brand.asciiName}-${next.version}-linux-${process.arch}.deb`)) {
         throw new Error(t`更新清单不匹配当前应用`);
       }
       target = next;
@@ -55,7 +56,7 @@ export default function createLinuxDebUpdater(resourcesDirectory: string, dataDi
   }
 
   async function findBase(sha256: string) {
-    const name = `toonflow-${local.version}-linux-${process.arch}.deb`;
+    const name = `${brand.asciiName}-${local.version}-linux-${process.arch}.deb`;
     const candidates = [join(cache, `${local.hash}.deb`), join("/var/cache/apt/archives", `toonflow_${local.version}_${process.arch === "arm64" ? "arm64" : "amd64"}.deb`)];
     const downloads = await execFileAsync("/usr/bin/xdg-user-dir", ["DOWNLOAD"], { timeout: 3000 }).then(result => result.stdout.trim()).catch(() => "");
     for (const directory of new Set([downloads, join(homedir(), "Downloads"), join(homedir(), "下载")])) {

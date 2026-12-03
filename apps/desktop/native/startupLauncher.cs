@@ -32,7 +32,7 @@ internal static class startupLauncher
                     runtime.WaitForExit();
                     if (runtime.ExitCode == 2) return 2;
                     if (runtime.ExitCode != 0 || !File.Exists(Path.Combine(bin, "bun.exe")))
-                        throw new InvalidOperationException("必要运行时尚未准备完成，请重新打开 Toonflow。");
+                        throw new InvalidOperationException("必要运行时尚未准备完成，请重新打开天外来石。");
                 }
             }
             exitCode = startApp(bin, compatibility);
@@ -78,7 +78,7 @@ internal static class startupLauncher
             options.EnvironmentVariables["TOONFLOW_STARTUP_PID"] = current.Id.ToString();
         using (Process child = Process.Start(options))
         {
-            if (child == null) throw new InvalidOperationException("无法取得 Toonflow 启动进程。");
+            if (child == null) throw new InvalidOperationException("无法取得 天外来石 启动进程。");
             child.WaitForExit();
             return child.ExitCode;
         }

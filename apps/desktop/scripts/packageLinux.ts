@@ -3,6 +3,7 @@ import { chmod, copyFile, mkdir, mkdtemp, realpath, rename, rm, writeAtomic } fr
 import { file, write } from "@toonflow/file/bun";
 import { dirname, join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
+import brand from "../../../brand.json" with { type: "json" };
 import prepareRuntime from "./prepareRuntime";
 
 if (process.platform !== "linux" || !["x64", "arm64"].includes(process.arch)) {
@@ -30,7 +31,7 @@ if (typeof archiveName !== "string" || !archiveName.startsWith(`${prefix}-`)
 
 await mkdir(stagingParent, { recursive: true });
 const stagingDir = await mkdtemp(join(stagingParent, "payload"));
-const outputName = `toonflow-${version}-linux-${process.arch}.deb`;
+const outputName = `${brand.asciiName}-${version}-linux-${process.arch}.deb`;
 try {
   const packageRoot = join(stagingDir, "package");
   const appRoot = join(packageRoot, "opt/toonflow");

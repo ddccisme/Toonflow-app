@@ -5,6 +5,7 @@ import copyDocumentPackages from "../../server/scripts/copyDocumentPackages";
 import copySandboxPackages from "../../server/scripts/copySandboxPackages";
 import signWindows from "./signWindows";
 import desktopConfig from "../../../electrobun.config";
+import brand from "../../../brand.json" with { type: "json" };
 import prepareRuntime from "./prepareRuntime";
 import prepareMacRuntime from "./prepareMacRuntime";
 
@@ -79,11 +80,11 @@ if (isWindows) {
   const assemblyInfo = resolve(protocolDir, "assemblyInfo.cs");
   writeAtomicSync(assemblyInfo, [
     "using System.Reflection;",
-    '[assembly: AssemblyTitle("天外来石")]',
-    '[assembly: AssemblyProduct("天外来石")]',
-    '[assembly: AssemblyCompany("HBAI-Ltd")]',
-    '[assembly: AssemblyDescription("Toonflow desktop component")]',
-    '[assembly: AssemblyCopyright("Copyright (c) HBAI-Ltd")]',
+    `[assembly: AssemblyTitle("${brand.name}")]`,
+    `[assembly: AssemblyProduct("${brand.name}")]`,
+    `[assembly: AssemblyCompany("${brand.company}")]`,
+    `[assembly: AssemblyDescription("${brand.asciiName} desktop component")]`,
+    `[assembly: AssemblyCopyright("${brand.copyright}; based on Toonflow (MIT), Copyright (c) HBAI-Ltd")]`,
     `[assembly: AssemblyVersion("${version}.0")]`,
     `[assembly: AssemblyFileVersion("${version}.0")]`,
     `[assembly: AssemblyInformationalVersion("${version}")]`,
