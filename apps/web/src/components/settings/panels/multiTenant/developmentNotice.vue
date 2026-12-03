@@ -8,29 +8,19 @@
       </div>
     </section>
 
-    <section class="businessContact" aria-labelledby="businessTitle">
+    <!-- ACT: 商务合作入口改为品牌官网，未配置官网时不显示；上游的联系方式二维码不再随包分发。 -->
+    <section v-if="brand.website" class="businessContact" aria-labelledby="businessTitle">
       <div class="contactInfo">
         <h3 id="businessTitle">商务合作</h3>
         <p>接受定制化功能开发或私有化部署，欢迎联系我们洽谈需求。</p>
-        <p class="scanTip">微信扫码洽谈商务合作</p>
       </div>
-      <div class="businessQr">
-        <q-r-code
-          value="https://work.weixin.qq.com/u/vc66e4c7f8432af0d8?v=5.0.13.84802&bb=c03c3ad130"
-          :size="168"
-          type="svg"
-          color="#000000"
-          bgColor="#ffffff"
-          borderless
-          role="img"
-          aria-label="天外来石 商务合作二维码" />
-      </div>
+      <el-button class="websiteLink" tag="a" :href="brand.website" target="_blank" rel="noopener noreferrer">访问官网</el-button>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { QRCode } from "tdesign-vue-next";
+import { brand } from "@/lib/brand";
 </script>
 
 <style lang="scss" scoped>
@@ -99,19 +89,10 @@ import { QRCode } from "tdesign-vue-next";
         font-size: 13px;
         line-height: 1.7;
       }
-
-      .scanTip {
-        margin-top: 12px;
-        color: var(--el-text-color-secondary);
-        font-size: 12px;
-      }
     }
 
-    .businessQr {
+    .websiteLink {
       flex-shrink: 0;
-      padding: 12px;
-      border-radius: var(--el-border-radius-base);
-      background: #ffffff;
     }
 
     @media (max-width: 700px) {

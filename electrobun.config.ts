@@ -47,6 +47,8 @@ export default {
       } : {}),
       ...(existsSync("brand.local.json") ? { "brand.local.json": "brand.local.json" } : {}),
       "build/web": "views/mainview",
+      // ACT: MIT 要求随分发附带上游版权与许可声明。
+      "LICENSE": "notices/toonflowLicense.txt",
       "build/mcp": "mcp",
       "build/tools": "tools",
       // ACT: 团队暂不打包，恢复时取消注释。
@@ -69,7 +71,13 @@ export default {
     mac: {
       icons: "packages/assets/logo.iconset",
       createDmg: false,
-      entitlements: { "com.apple.security.device.audio-input": true },
+      // ACT: 加固运行时下 Bun 的 JIT 与动态库加载需要前三项，缺一项应用会在启动或执行脚本时崩溃。
+      entitlements: {
+        "com.apple.security.cs.allow-jit": true,
+        "com.apple.security.cs.allow-unsigned-executable-memory": true,
+        "com.apple.security.cs.disable-library-validation": true,
+        "com.apple.security.device.audio-input": true,
+      },
       // ACT: CI 同时开启签名与公证；本地未配置凭据时仍可构建未签名包。
       codesign: process.env.macCodesign === "1",
       notarize: process.env.macCodesign === "1",
