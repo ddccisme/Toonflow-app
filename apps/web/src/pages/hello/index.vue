@@ -5,7 +5,7 @@
       <div v-if="!multiTenantEnabled && view !== 'welcome'" class="providerContent">
         <header class="providerHeader">
           <el-button text :icon="IconArrowLeft" :disabled="saving" @click="view = 'welcome'">返回</el-button>
-          <h1 id="welcomeTitle">配置第三方模型</h1>
+          <h1 id="welcomeTitle">{{ translate("配置模型服务") }}</h1>
         </header>
         <div class="providerBody">
           <languageModel />
@@ -20,31 +20,32 @@
       </div>
       <div v-else class="welcomeContent">
         <h1 id="welcomeTitle">快速开始</h1>
-        <p class="description">登录 Toonflow 即可免配置快速开始，直接开启创作。</p>
-        <accountPanel v-if="!loggedIn" class="accountContent" @loggedIn="startWithAccount" />
+        <!-- ACT: 品牌版不提供 Toonflow 云账号；模型服务由品牌预设时直接开始，否则引导配置。 -->
+        <p class="description">{{ brand.features.cloudAccount ? translate("登录 {0} 即可免配置快速开始，直接开启创作。", { 0: brand.name }) : brandProviderLocked ? translate("模型服务已配置完成，可以直接开启创作。") : translate("配置模型服务后即可开始创作。") }}</p>
+        <accountPanel v-if="brand.features.cloudAccount && !loggedIn" class="accountContent" @loggedIn="startWithAccount" />
         <el-button v-else class="startButton" type="primary" :loading="saving" @click="completeSetup">开始使用</el-button>
         <div class="secondaryActions">
-          <template v-if="!multiTenantEnabled">
+          <template v-if="!multiTenantEnabled && !brandProviderLocked">
             <el-button class="secondaryButton" round :disabled="saving" @click="view = 'custom'">
               <icon-key class="buttonIcon" />
-              配置第三方模型
+              {{ translate("配置模型服务") }}
             </el-button>
-            <span class="separator">或</span>
+            <span class="separator">{{ translate("或") }}</span>
           </template>
-          <el-button class="secondaryButton" round :loading="saving" @click="completeSetup">稍后配置</el-button>
+          <el-button class="secondaryButton" round :loading="saving" @click="completeSetup">{{ translate("稍后配置") }}</el-button>
         </div>
       </div>
 
       <footer class="pageFooter">
         <el-button class="deviceLink" size="small" :icon="IconDevices" @click="mobileConnectVisible = true">{{ mobileConnectionLabel }}</el-button>
-        <p>© {{ new Date().getFullYear() }} Toonflow · 保留所有权利。</p>
+        <p>{{ brand.copyright }}</p>
       </footer>
     </section>
     <div class="artPanel" aria-hidden="true">
       <bg class="artBg" />
       <div class="artBrand">
         <span class="artLogo" v-html="logoSvg" />
-        <span class="artName">Toonflow</span>
+        <span class="artName">{{ brand.name }}</span>
       </div>
     </div>
     <mobileConnect v-model="mobileConnectVisible" />
@@ -57,6 +58,8 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { IconArrowLeft, IconDevices } from "@tabler/icons-vue";
 import { customProviders, multiTenantEnabled, toonflowAccountToken } from "@/stores/settings";
+import { brand, brandProviderLocked } from "@/lib/brand";
+import { translate } from "@toonflow/i18n/vue";
 import { useHelloStore } from "@/stores/hello";
 import anonymousData from "@/lib/anonymousData";
 import logoSvg from "@toonflow/assets/logo.svg?raw";
@@ -68,7 +71,7 @@ const accountPanel = defineAsyncComponent(() => import("@/components/settings/pa
 const languageModel = defineAsyncComponent(() => import("@/components/settings/panels/languageModel/index.vue"));
 const mobileConnect = defineAsyncComponent(() => import("@/components/mobileConnect.vue"));
 const mobileConnectVisible = ref(false);
-const view = ref<"welcome" | "custom">("welcome");
+const view = ref<"welcome" | "custom">(brand.features.cloudAccount || brandProviderLocked.value ? "welcome" : "custom");
 const loggedIn = ref(!!toonflowAccountToken.value);
 const saving = ref(false);
 const router = useRouter();

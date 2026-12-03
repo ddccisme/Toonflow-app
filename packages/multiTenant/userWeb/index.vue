@@ -3,8 +3,8 @@
     <div class="authContent">
       <header class="authHeader">
         <div class="brand">
-          <img v-if="logoUrl" class="brandLogo" :src="logoUrl" alt="Toonflow" />
-          <span class="brandName">Toonflow</span>
+          <img v-if="logoUrl" class="brandLogo" :src="logoUrl" alt="天外来石" />
+          <span class="brandName">天外来石</span>
         </div>
       </header>
       <main class="authMain">
@@ -35,7 +35,7 @@
       <slot name="art" />
       <div class="artBrand">
         <img v-if="logoUrl" class="artLogo" :src="logoUrl" alt="" />
-        <span>Toonflow</span>
+        <span>天外来石</span>
       </div>
     </aside>
   </div>

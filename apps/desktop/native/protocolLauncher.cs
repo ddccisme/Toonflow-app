@@ -61,7 +61,7 @@ internal static class protocolLauncher
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Toonflow", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(error.Message, "天外来石", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }

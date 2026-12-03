@@ -41,6 +41,7 @@ import * as a2aSettings from "@/agent/a2a/settings";
 import * as personalization from "@/utils/personalization";
 import * as mentionFiles from "@/agent/mentionFiles";
 import * as channel from "@/utils/channel";
+import * as brand from "@/utils/brand";
 import * as multiTenant from "@/utils/multiTenant";
 import * as pluginServer from "@/utils/pluginServer";
 
@@ -91,6 +92,7 @@ export default {
   personalization,
   mentionFiles,
   channel,
+  brand,
   multiTenant,
   pluginServer,
 };

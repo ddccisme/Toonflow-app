@@ -16,9 +16,12 @@
           <el-dropdown-item v-if="!publicWeb" class="accountMenuItem" :class="{ connected: deviceHubEnabled || mobileConnection.online === true }" command="deviceLink" :icon="deviceHubEnabled || mobileConnection.mode === 'remote' ? IconDeviceDesktop : IconQrcode">
             <span>{{ mobileConnectionLabel }}</span>
           </el-dropdown-item>
-          <el-dropdown-item class="accountMenuItem" :icon="IconBrandGithub" command="github">Github</el-dropdown-item>
-          <el-dropdown-item v-if="loggedIn" class="accountMenuItem" :icon="IconLogout" command="logout" :disabled="loggingOut">退出登录</el-dropdown-item>
-          <el-dropdown-item v-else class="accountMenuItem" :icon="IconLogin" command="account">登录</el-dropdown-item>
+          <!-- ACT: 未配置品牌官网时回退到 Toonflow 上游仓库。 -->
+          <el-dropdown-item class="accountMenuItem" :icon="brand.website ? IconWorld : IconBrandGithub" command="website">{{ brand.website ? translate("官方网站") : "Github" }}</el-dropdown-item>
+          <template v-if="brand.features.cloudAccount">
+            <el-dropdown-item v-if="loggedIn" class="accountMenuItem" :icon="IconLogout" command="logout" :disabled="loggingOut">退出登录</el-dropdown-item>
+            <el-dropdown-item v-else class="accountMenuItem" :icon="IconLogin" command="account">登录</el-dropdown-item>
+          </template>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
@@ -34,7 +37,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
-import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings } from "@tabler/icons-vue";
+import { IconBrandGithub, IconDeviceDesktop, IconDownload, IconLogin, IconLogout, IconQrcode, IconSettings, IconWorld } from "@tabler/icons-vue";
 import { locale, translate } from "@toonflow/i18n/vue";
 import type { Login, PreviewData } from "@toonflow/server/channel";
 import http from "@/lib/http";
@@ -42,6 +45,7 @@ import { multiTenantEnabled, saveSettings, settings, toonflowAccountToken } from
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import { desktopUpdateAction, desktopUpdateSnapshot, hasDesktopUpdate } from "@/stores/desktopUpdate";
 import { deviceHubEnabled, mobileConnection, mobileConnectionLabel } from "@/lib/mobile";
+import { brand } from "@/lib/brand";
 
 defineProps<{ collapsed: boolean }>();
 const emit = defineEmits<{ openSettings: []; openAccount: []; openUpdate: []; openDeviceLink: [] }>();
@@ -84,7 +88,7 @@ async function handleCommand(command: string) {
   if (command === "settings") emit("openSettings");
   if (command === "account") emit("openAccount");
   if (command === "deviceLink") emit("openDeviceLink");
-  if (command === "github") window.open("https://github.com/HBAI-Ltd/Toonflow-app", "_blank", "noopener,noreferrer");
+  if (command === "website") window.open(brand.website || brand.upstream.repository, "_blank", "noopener,noreferrer");
   if (command !== "logout" || loggingOut.value) return;
   loggingOut.value = true;
   try {

@@ -40,6 +40,16 @@ export async function createApp({
   // conf 由下方的路由动态加载，必须先确定整个进程共用的数据目录。
   if (dataDirectory) process.env.TOONFLOW_DATA_DIR = resolve(dataDirectory);
   const { default: conf } = await import("@/utils/conf");
+  // ACT: 品牌完整性 warn 模式后台校验不阻塞启动；strict 模式失败即中止。
+  const { brand, verifyBrandIntegrity } = await import("@/utils/brand");
+  const integrityCheck = verifyBrandIntegrity().then(result => {
+    if (result.ok) return;
+    const detail = [result.reason, ...(result.detail ?? [])].join("\n");
+    if (brand.integrity.mode === "strict") throw new Error(`品牌完整性校验未通过：${detail}`);
+    console.warn("品牌完整性校验未通过：", detail);
+  });
+  if (brand.integrity.mode === "strict") await integrityCheck;
+  else void integrityCheck.catch(error => console.error("品牌完整性校验异常：", error));
   const providerDirectory = resolve(dirname(conf.path), "providers");
   const providerDirectoryInfo = await lstat(providerDirectory).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return null;

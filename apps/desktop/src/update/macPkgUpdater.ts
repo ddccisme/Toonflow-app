@@ -9,7 +9,7 @@ import { downloadPackage, matches, packageAssetName, readInstalledVersion, readP
 type pkgTarget = { version: string; hash: string; pkg: packageAsset; path: string; baseUrl: string };
 
 export default function createMacPkgUpdater(resourcesDirectory: string) {
-  const cache = join(homedir(), "Library/Caches/local.toonflow.desktop.pkgUpdates");
+  const cache = join(homedir(), "Library/Caches/net.firai.holystone.desktop.pkgUpdates");
   let local: versionInfo;
   let target: pkgTarget | undefined;
   let busy = false;
@@ -27,7 +27,7 @@ export default function createMacPkgUpdater(resourcesDirectory: string) {
     target = undefined;
     state.updateAvailable = false;
     state.updateReady = false;
-    throw new Error(t`磁盘上的 Toonflow 已更新，请退出并重新打开应用。`);
+    throw new Error(t`磁盘上的 天外来石 已更新，请退出并重新打开应用。`);
   }
 
   function hasPrivateCache() {

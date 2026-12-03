@@ -14,10 +14,12 @@ export default router.get("/", async (req, res) => {
     return res.json(success({ ...u.multiTenant.userSettings(saved.settings), multiTenantEnabled: true, helloCompleted: true }));
   }
   const settings = u.conf.get("settings", {});
+  if (u.brand.applyBrandProviders(settings)) u.conf.set("settings", settings);
+  res.locals.brandProvider = { ...u.brand.brandProviderStatus(), integrity: u.brand.brandIntegrityStatus() };
   if (res.locals.multiTenantWeb === true && user?.role === "admin") {
     return res.json(success({ ...u.multiTenant.userSettings(settings, true), multiTenantEnabled: u.multiTenant.isEnabled() }));
   }
   const removedLegacySettings = u.removeLegacySettings(settings);
   if (u.cleanNodeMenuSettings(settings) || removedLegacySettings) u.conf.set("settings", settings);
-  res.json(success({ ...settings, multiTenantEnabled: u.multiTenant.isEnabled() }));
+  res.json(success({ ...settings, multiTenantEnabled: u.multiTenant.isEnabled(), brandProvider: res.locals.brandProvider }));
 });

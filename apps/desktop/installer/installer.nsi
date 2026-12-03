@@ -6,7 +6,7 @@ XPStyle on
 ManifestDPIAware true
 SetFont "Microsoft YaHei UI" 9
 
-!define appName "Toonflow"
+!define appName "天外来石"
 VIProductVersion "${appVersion}.0"
 VIFileVersion "${appVersion}.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${appName}"

@@ -48,6 +48,8 @@ export default router.put("/", validateFields({ expectedRevision: z.number().int
     }
     u.removeLegacySettings(settings);
     u.cleanNodeMenuSettings(settings);
+    // ACT: 品牌锁定供应商时以预设为准，忽略提交内容中的供应商改动。
+    u.brand.applyBrandProviders(settings);
     const previousSettings = u.conf.get("settings", {});
     const previousAccount = previousSettings.toonflowAccount as { token?: unknown } | null | undefined;
     const nextAccount = settings.toonflowAccount as { token?: unknown } | null | undefined;

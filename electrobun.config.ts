@@ -1,5 +1,7 @@
 import type { ElectrobunConfig } from "./.hutch/devkit/api/config/ElectrobunConfig.ts";
 import runtimeInfo from "./apps/desktop/runtimeInfo.json" with { type: "json" };
+import brand from "./brand.json" with { type: "json" };
+import { existsSync } from "node:fs";
 
 const startupTarget = process.platform === "darwin" ? (process.arch === "x64" ? "macX64" : "macArm64")
   : process.platform === "win32" && process.arch === "x64" ? "windowsX64" : undefined;
@@ -9,10 +11,11 @@ export const desktopTarget = process.platform === "darwin" ? (process.arch === "
 
 export default {
   app: {
-    name: "toonflow",
-    identifier: "local.toonflow.desktop",
-    version: process.env.appVersion ?? "2.0.0",
-    urlSchemes: ["toonflow"],
+    // ACT: name 须为 ASCII（Windows 更新器以 [a-zA-Z0-9_-] 校验），中文显示名由 localizeMac.ts 写入。
+    name: brand.asciiName,
+    identifier: brand.identifier,
+    version: process.env.appVersion ?? brand.version,
+    urlSchemes: ["holystone", "toonflow"],
   },
   build: {
     mainProcess: "bun",
@@ -42,6 +45,7 @@ export default {
       ...(process.platform === "linux" ? {
         "build/desktop/linux/linuxLauncher.js": "linuxLauncher.js",
       } : {}),
+      ...(existsSync("brand.local.json") ? { "brand.local.json": "brand.local.json" } : {}),
       "build/web": "views/mainview",
       "build/mcp": "mcp",
       "build/tools": "tools",
@@ -76,7 +80,7 @@ export default {
   },
   release: {
     // ACT: 构建基线和补丁固定取 GitHub；客户端更新源由设置单独控制，默认官方源。
-    baseUrl: `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY || "HBAI-Ltd/Toonflow-app"}/releases/latest/download`,
+    baseUrl: `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY || "ddccisme/Toonflow-app"}/releases/latest/download`,
     // ACT: 常规构建不访问更新服务器；release:desktop 显式开启增量构建。
     generatePatch: process.env.generateUpdatePatch === "1",
   },

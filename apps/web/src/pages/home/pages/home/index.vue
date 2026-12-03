@@ -2,7 +2,7 @@
   <div class="homePanel">
     <section class="creationPanel" aria-label="创建项目">
       <div class="brand">
-        <el-image class="brandLogo" :src="logoUrl" fit="contain" alt="Toonflow" />
+        <el-image class="brandLogo" :src="logoUrl" fit="contain" alt="天外来石" />
         <h1>今天要做点什么？</h1>
       </div>
       <div class="promptArea">
@@ -77,6 +77,7 @@ import projectCard from "../projects/projectCard.vue";
 import projectLaunchCard from "../projects/projectLaunchCard.vue";
 import exploreCard from "../explore/exploreCard.vue";
 import exploreDetail from "../explore/exploreDetail.vue";
+import { brand } from "@/lib/brand";
 
 const props = defineProps<{ disabled: boolean; loading: boolean }>();
 const emit = defineEmits<{
@@ -117,7 +118,8 @@ const placeholderPhrases = [
 const promptPlaceholder = ref(translate(placeholderPhrases[0]!));
 
 onMounted(() => {
-  void loadExploreProjects();
+  // ACT: 探索作品来自 Toonflow 云端渠道，品牌版关闭探索时不请求。
+  if (brand.features.explore) void loadExploreProjects();
   window.addEventListener("dragend", clearAttachmentDrag, true);
   window.addEventListener("drop", clearAttachmentDrag, true);
   window.addEventListener("blur", clearAttachmentDrag);

@@ -1,0 +1,42 @@
+{
+  "name": "天外来石",
+  "nameEn": "Holy Stone",
+  "asciiName": "holystone",
+  "identifier": "net.firai.holystone.desktop",
+  "version": "2.04.3",
+  "website": "http://firai.net:8081/portal/",
+  "copyright": "© 2026 天外来石（上海）影视有限公司",
+  "links": {
+    "tutorial": "",
+    "feedback": ""
+  },
+  "upstream": {
+    "name": "Toonflow",
+    "repository": "https://github.com/HBAI-Ltd/Toonflow-app",
+    "license": "MIT"
+  },
+  "features": {
+    "update": false,
+    "telemetry": false,
+    "cloudAccount": false,
+    "pluginMarket": false,
+    "explore": false,
+    "sponsor": false
+  },
+  "provider": {
+    "locked": false,
+    "language": {
+      "id": "holystone",
+      "label": "天外来石模型服务",
+      "apiUrl": "",
+      "apiKey": "",
+      "protocol": "openai-completions",
+      "models": []
+    },
+    "media": {}
+  },
+  "integrity": {
+    "mode": "off",
+    "publicKey": ""
+  }
+}

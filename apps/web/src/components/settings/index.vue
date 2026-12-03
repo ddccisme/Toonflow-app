@@ -23,7 +23,7 @@
         <div class="panelContent">
           <keep-alive include="personalization">
             <userAccount v-if="publicWeb && activePanel.id === 'account'" :request="http" :userName="currentUser?.userName ?? ''" :role="currentUser?.role" @loggedOut="loggedOut">
-              <template #actions><providerCostSettings providerId="multiTenant" providerLabel="Toonflow" /></template>
+              <template #actions><providerCostSettings providerId="multiTenant" providerLabel="天外来石" /></template>
             </userAccount>
             <component
               v-else
@@ -48,6 +48,7 @@ import { multiTenantEnabled } from "@/stores/settings";
 import { currentUser, publicWeb } from "@/stores/multiTenant";
 import http from "@/lib/http";
 import { isMobile } from "@/lib/platform";
+import { brand } from "@/lib/brand";
 import {
   IconSettings,
   IconPhotoVideo,
@@ -97,6 +98,8 @@ const allSettingsPanels = [
 ];
 const publicAccountPanel = { ...allSettingsPanels[0]!, get label() { return translate("账号"); } };
 const settingsPanels = computed(() => allSettingsPanels.filter(item => {
+  // ACT: 品牌版按开关隐藏云账号面板。
+  if (!brand.features.cloudAccount && item.id === "account") return false;
   if (publicWeb.value && currentUser.value?.role === "user") return ["account", "general", "about"].includes(item.id);
   if (publicWeb.value && ["multiTenant", "deviceLink", "mcp", "developer", "pluginMarket"].includes(item.id)) return false;
   return !multiTenantEnabled.value || !["languageModel", "mediaModel", "developer"].includes(item.id);

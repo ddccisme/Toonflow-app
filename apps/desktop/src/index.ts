@@ -13,6 +13,7 @@ import { dlopen, ptr } from "bun:ffi";
 import type { DesktopRuntime, PluginInstallRequest } from "@toonflow/server/desktop";
 import { showNativeSplash } from "@toonflow/startup";
 import Electrobun, { ApplicationMenu, BrowserWindow, PATHS, Screen, Utils, Updater } from "electrobun/main";
+import brand from "../../../brand.json" with { type: "json" };
 import { parseInstallUrl } from "./protocol";
 import saveFile, { selectSaveFile } from "./saveFile";
 import createLinuxDebUpdater from "./update/linuxDebUpdater";
@@ -116,7 +117,7 @@ async function start() {
     if (process.platform === "darwin") {
       // ACT: WKWebView 的 Command 编辑快捷键由原生菜单角色交给当前响应者处理。
       ApplicationMenu.setApplicationMenu([
-        { label: "Toonflow", submenu: [
+        { label: "天外来石", submenu: [
           { role: "about" },
           { type: "separator" },
           { role: "hide" },
@@ -191,7 +192,7 @@ async function start() {
     const width = Math.min(1280, workArea.width - 64);
     const height = Math.min(960, workArea.height - 64);
     const mainWindow = new BrowserWindow({
-      title: "Toonflow",
+      title: "天外来石",
       url: getMainWindowUrl(connection.port, connection.remote, connection.hostMode),
       navigationRules: JSON.stringify(getNavigationRules(connection.port)),
       // ACT: Windows SDK 未接管普通新窗口请求，在创建 WebView 弹窗前交给宿主。
@@ -276,7 +277,7 @@ async function start() {
         // ACT: 页面未就绪或加载失败时保留原生后备，正常界面使用应用内弹窗。
         const result = await Utils.showMessageBox({
           type: "warning",
-          title: t`退出 Toonflow`,
+          title: t`退出 天外来石`,
           message: t`退出后，正在运行的任务将被中断。确定要退出吗？`,
           buttons: [t`取消`, t`退出`],
           defaultId: 0,
@@ -326,7 +327,7 @@ async function start() {
         const creationWidth = Math.min(1100, workArea.width - 64);
         const creationHeight = Math.min(800, workArea.height - 64);
         const opened = creationWindow = new BrowserWindow({
-          title: "Toonflow",
+          title: "天外来石",
           url: "http://127.0.0.1:10888/#/home",
           navigationRules: JSON.stringify(getNavigationRules(10888)),
           sandbox: true,
@@ -416,6 +417,8 @@ async function start() {
     let isShowing = false;
     const lifecycle = Utils as unknown as Parameters<typeof createWindowsUpdater>[1];
     const usesSystemInstaller = process.platform === "darwin";
+    // ACT: 品牌本地配置（供应商密钥）随包分发，不进仓库。
+    process.env.TOONFLOW_BRAND_LOCAL ??= resolve(PATHS.RESOURCES_FOLDER, "brand.local.json");
     const updater = usesSystemInstaller ? createMacPkgUpdater(PATHS.RESOURCES_FOLDER)
       : process.platform === "win32" ? createWindowsUpdater(PATHS.RESOURCES_FOLDER, lifecycle)
       : process.platform === "linux" && process.env.TOONFLOW_INSTALL_METHOD === "deb"
@@ -496,12 +499,15 @@ async function start() {
       updater: {
         ...updater,
         usesSystemInstaller,
-        applyUpdate: async () => {
-          if (usesSystemInstaller) return updater.applyUpdate();
-          if (!await confirmQuit()) throw new Error(t`更新重启已取消`);
-          // ACT: 只批准这次更新调用链中的退出；普通关闭仍需确认，更新失败后不会留下全局放行状态。
-          await quitApproval.run(true, () => updater.applyUpdate());
-        },
+        // ACT: 品牌版关闭应用内更新时不检查、不下载、不应用，也不向任何更新源发请求。
+        ...(brand.features.update ? {
+          applyUpdate: async () => {
+            if (usesSystemInstaller) return updater.applyUpdate();
+            if (!await confirmQuit()) throw new Error(t`更新重启已取消`);
+            // ACT: 只批准这次更新调用链中的退出；普通关闭仍需确认，更新失败后不会留下全局放行状态。
+            await quitApproval.run(true, () => updater.applyUpdate());
+          },
+        } : { checkForUpdate: async () => ({}), downloadUpdate: undefined, applyUpdate: undefined }),
       },
     } satisfies DesktopRuntime;
     if (process.platform === "win32") {

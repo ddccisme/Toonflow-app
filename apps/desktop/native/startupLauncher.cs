@@ -57,7 +57,7 @@ internal static class startupLauncher
         if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable("TOONFLOW_UPDATE_TRANSACTION"))) return exitCode;
         if (!compatibility) detail += "\r\n\r\n可双击安装目录中的“闪退请双击我兼容运行.bat”尝试兼容运行。";
         MessageBox.Show((compatibility ? "兼容" : "正常") + "启动方式失败或程序异常退出。\r\n" + detail,
-            "Toonflow", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            "天外来石", MessageBoxButtons.OK, MessageBoxIcon.Error);
         return exitCode;
     }
 

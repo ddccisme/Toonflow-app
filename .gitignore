@@ -31,3 +31,5 @@ Thumbs.db
 *.keychain-db
 .tmp/
 .claude
+# 品牌密钥等本地配置，禁止提交
+/brand.local.json

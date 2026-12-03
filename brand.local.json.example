@@ -1,0 +1,11 @@
+{
+  "provider": {
+    "locked": true,
+    "language": {
+      "apiUrl": "https://你的模型网关地址/v1",
+      "apiKey": "在此填写密钥",
+      "models": [{ "id": "模型ID", "label": "模型显示名", "contextWindow": 128000 }]
+    },
+    "media": {}
+  }
+}

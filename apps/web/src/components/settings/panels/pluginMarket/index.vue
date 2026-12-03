@@ -3,12 +3,12 @@
     <div class="marketToolbar">
       <div class="marketHeader">
         <nav class="marketNav" aria-label="插件列表">
-          <button v-for="(label, key) in tabs" :key class="navButton" type="button" :aria-pressed="activeTab === key" @click="activeTab = key">
+          <button v-for="(label, key) in visibleTabs" :key class="navButton" type="button" :aria-pressed="activeTab === key" @click="activeTab = key">
             {{ label }}
           </button>
         </nav>
         <div class="marketLinks">
-          <el-button tag="a" href="https://api.toonflow.net/console/plugIn" target="_blank" rel="noopener noreferrer" size="small" text :icon="IconExternalLink">
+          <el-button v-if="brand.features.pluginMarket" tag="a" href="https://api.toonflow.net/console/plugIn" target="_blank" rel="noopener noreferrer" size="small" text :icon="IconExternalLink">
             网页版市场
           </el-button>
           <el-button tag="a" href="https://qcn7xdsqgc4z.feishu.cn/docx/KNBNd9naqolsy6xjAOCcEAkqnRd" target="_blank" rel="noopener noreferrer" size="small" text :icon="IconBook">
@@ -23,6 +23,7 @@
         </form>
         <div class="marketActions">
           <el-button
+            v-if="brand.features.pluginMarket"
             size="small"
             type="primary"
             plain
@@ -62,7 +63,7 @@
           </button>
         </div>
         <div class="filterOptions">
-          <div class="personalFilters" role="group" aria-label="我的插件">
+          <div v-if="brand.features.pluginMarket" class="personalFilters" role="group" aria-label="我的插件">
             <button class="filterButton" type="button" :aria-pressed="selectedType === 'collection'" @click="selectedType = 'collection'">收藏</button>
             <button class="filterButton" type="button" :aria-pressed="selectedType === 'my'" @click="selectedType = 'my'">我的</button>
           </div>
@@ -82,7 +83,7 @@
         </el-alert>
         <p v-if="checkingPluginExistence" class="listStatus" role="status">正在检查插件是否已在市场中…</p>
       </template>
-      <el-alert v-else-if="!accountToken" class="loadError" title="请先在账号与余额中登录 Toonflow 账号，再浏览和收藏插件。" type="info" :closable="false" showIcon />
+      <el-alert v-else-if="!accountToken" class="loadError" title="请先在账号与余额中登录 天外来石 账号，再浏览和收藏插件。" type="info" :closable="false" showIcon />
       <el-alert v-else-if="marketError" class="loadError" :title="marketError" type="error" :closable="false" showIcon>
         <el-button size="small" @click="marketRefreshKey++">重试</el-button>
       </el-alert>
@@ -383,6 +384,7 @@ import agentConnectDialog from "./agentConnectDialog.vue";
 import a2aSettingsDialog from "./a2aSettingsDialog.vue";
 import type { Plugin, PluginType } from "./types";
 import { installPluginFile } from "../../installPluginFile";
+import { brand } from "@/lib/brand";
 
 const { visible = true } = defineProps<{ visible?: boolean }>();
 // ACT: Agent 插件市场仍在测试，暂时关闭入口。
@@ -401,8 +403,10 @@ const tabs = {
   ffmpeg: "FFmpeg",
   get localModels() { return translate("本地模型"); },
 } as const;
-const activeTab = ref<keyof typeof tabs>("discover");
-const isMarketTab = computed(() => activeTab.value === "discover");
+// ACT: 品牌版关闭云端插件市场时只保留已安装、MCP、FFmpeg 与本地模型。
+const visibleTabs = computed(() => brand.features.pluginMarket ? tabs : { installed: tabs.installed, mcp: tabs.mcp, ffmpeg: tabs.ffmpeg, localModels: tabs.localModels });
+const activeTab = ref<keyof typeof tabs>(brand.features.pluginMarket ? "discover" : "installed");
+const isMarketTab = computed(() => brand.features.pluginMarket && activeTab.value === "discover");
 const marketPage = ref(1);
 const marketPageSize = 20;
 const marketTotal = ref(0);

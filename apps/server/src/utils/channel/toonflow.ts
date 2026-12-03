@@ -143,7 +143,7 @@ function parseModelJson<T>(value: string, schema: z.ZodType<T>): T {
 }
 
 function authenticated(options: AuthenticatedOptions) {
-  if (typeof options?.token !== "string" || !options.token.trim()) fail("请先在账号与余额中登录 Toonflow 账号", 401);
+  if (typeof options?.token !== "string" || !options.token.trim()) fail("请先在账号与余额中登录 天外来石 账号", 401);
   return { token: options.token.trim(), signal: options.signal };
 }
 
@@ -202,7 +202,8 @@ export class Toonflow implements Channel {
     let response: Response | undefined;
     let body: { code?: unknown; data?: unknown; message?: unknown } | null;
     try {
-      response = await fetch("https://api.toonflow.net" + params.path, {
+      // ACT: 渠道地址可指向自托管后端；默认仍为 Toonflow 云端，品牌版默认不使用。
+      response = await fetch((process.env.TOONFLOW_CHANNEL_URL ?? "https://api.toonflow.net").replace(/\/+$/, "") + params.path, {
         method: params.method,
         signal,
         redirect: "error",
@@ -217,14 +218,14 @@ export class Toonflow implements Channel {
       body = await response.json() as typeof body;
     } catch {
       if (params.signal?.aborted) fail("请求已取消", 499);
-      if (timeout.aborted) fail("Toonflow 请求超时，请重试", 504);
-      if (response && !response.ok) fail(t`Toonflow 请求失败（HTTP ${response.status}）`, response.status >= 400 && response.status <= 599 ? response.status : 502);
-      fail(response ? "Toonflow 响应格式不正确" : "Toonflow 请求失败，请检查网络连接", 502);
+      if (timeout.aborted) fail("天外来石 请求超时，请重试", 504);
+      if (response && !response.ok) fail(t`天外来石 请求失败（HTTP ${response.status}）`, response.status >= 400 && response.status <= 599 ? response.status : 502);
+      fail(response ? "天外来石 响应格式不正确" : "天外来石 请求失败，请检查网络连接", 502);
     }
     if (params.signal?.aborted) fail("请求已取消", 499);
     if (!response.ok || body?.code !== 200) {
       const status = !response.ok ? response.status : body?.code;
-      let message = typeof body?.message === "string" && body.message.trim() ? body.message : "Toonflow 请求失败";
+      let message = typeof body?.message === "string" && body.message.trim() ? body.message : "天外来石 请求失败";
       const input = params.data as Record<string, unknown> | null | undefined;
       const verify = input?.verify as Record<string, unknown> | null | undefined;
       for (const secret of [...(params.sensitiveValues ?? []), params.token, input?.key, input?.code, input?.password, input?.newPassword, input?.confirmPassword, input?.captcha,

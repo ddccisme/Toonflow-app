@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "@toonflow/file";
 import { join } from "node:path";
+import brand from "../../../brand.json" with { type: "json" };
 
 if (process.env.ELECTROBUN_OS === "macos") {
   const buildDir = process.env.ELECTROBUN_BUILD_DIR;
@@ -18,7 +19,9 @@ if (process.env.ELECTROBUN_OS === "macos") {
   const bundleName = plist.match(/<key>CFBundleName<\/key>\s*<string>([^<]+)<\/string>/)?.[1];
   if (!bundleName) throw new Error(`无法读取应用名称：${plistPath}`);
 
+  // ACT: Bundle 名保持 ASCII 供更新器与安装器使用，中文显示名写入 plist 与本地化字符串。
   for (const [key, value] of [
+    ["CFBundleDisplayName", `<string>${brand.name}</string>`],
     ["CFBundleDevelopmentRegion", "<string>zh-Hans</string>"],
     ["CFBundleLocalizations", "<array><string>zh-Hans</string></array>"],
     ["NSMicrophoneUsageDescription", "<string>用于语音输入和显示麦克风音量。</string>"],
@@ -36,6 +39,6 @@ if (process.env.ELECTROBUN_OS === "macos") {
   const resourceDir = join(bundlePath, "Contents", "Resources", "zh-Hans.lproj");
   mkdirSync(resourceDir, { recursive: true });
   writeFileSync(join(resourceDir, "InfoPlist.strings"),
-    `CFBundleName = ${JSON.stringify(bundleName)};\nCFBundleDisplayName = ${JSON.stringify(bundleName)};\n`);
+    `CFBundleName = ${JSON.stringify(brand.name)};\nCFBundleDisplayName = ${JSON.stringify(brand.name)};\n`);
   console.log(`已设置 macOS 简体中文本地化：${bundlePath}`);
 }

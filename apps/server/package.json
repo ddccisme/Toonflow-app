@@ -21,7 +21,8 @@
     "./agent/automations": "./src/agent/runtime/automations.ts",
     "./singleAgent/types": "./src/utils/singleAgent/types.ts",
     "./agent/mentionSources": "./src/agent/mentionSources.ts",
-    "./i18n": "./src/lib/i18n.ts"
+    "./i18n": "./src/lib/i18n.ts",
+    "./brand": "./src/utils/brand/integrity.ts"
   },
   "scripts": {
     "routes": "bun src/core.ts",

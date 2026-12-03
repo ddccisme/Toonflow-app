@@ -4,6 +4,7 @@ import router from "@/router";
 import { customProviders, privacySettings, settings } from "@/stores/settings";
 import { useWorkspaceStore } from "@/stores/workspace";
 import { actualPlatform } from "./platform";
+import { brand } from "@/lib/brand";
 
 type UsageEvent = "onboarding.complete" | "onboarding.skip" | "workspace.canvas" | "workspace.document";
 type AgentOutcome = "success" | "failed" | "cancelled";
@@ -102,7 +103,8 @@ export function registerAnonymousData() {
   }
 
   function report() {
-    if (!collecting || !privacySettings.value.dataCollectionEnabled) return;
+    // ACT: 品牌版关闭匿名遥测，不向任何服务器上报使用数据。
+    if (!brand.features.telemetry || !collecting || !privacySettings.value.dataCollectionEnabled) return;
     accountTime();
     controller?.abort();
     controller = new AbortController();

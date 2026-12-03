@@ -79,8 +79,8 @@ if (isWindows) {
   const assemblyInfo = resolve(protocolDir, "assemblyInfo.cs");
   writeAtomicSync(assemblyInfo, [
     "using System.Reflection;",
-    '[assembly: AssemblyTitle("Toonflow")]',
-    '[assembly: AssemblyProduct("Toonflow")]',
+    '[assembly: AssemblyTitle("天外来石")]',
+    '[assembly: AssemblyProduct("天外来石")]',
     '[assembly: AssemblyCompany("HBAI-Ltd")]',
     '[assembly: AssemblyDescription("Toonflow desktop component")]',
     '[assembly: AssemblyCopyright("Copyright (c) HBAI-Ltd")]',
