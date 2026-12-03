@@ -1,5 +1,5 @@
 import { $ } from "bun";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from "@toonflow/file";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeAtomicSync } from "@toonflow/file";
 import { file, write } from "@toonflow/file/bun";
 import { dirname, join, resolve } from "node:path";
 import desktopConfig from "../../../electrobun.config";
@@ -50,6 +50,10 @@ const installerTar = join(stagingDir, "installerPayload.tar");
 const updateHelper = join(stagingDir, "updateHelper.exe");
 const runtimeDownloader = join(stagingDir, "runtimeDownloader.exe");
 const stagedOutputFile = join(stagingDir, installerName);
+// ACT: 版权文本含空格，NSIS 的 /D 命令行参数无法可靠传入（带引号不识别、放最后则晚于脚本编译），改用包含文件。
+const brandInclude = join(stagingDir, "brand.nsh");
+// NSIS 字符串内的双引号以 $\" 转义。
+writeAtomicSync(brandInclude, '!define appCopyright "' + appCopyright.replace(/"/g, '$\\"') + '"\n');
 try {
   const archive = await file(join(artifactDir, manifest.artifact.file)).arrayBuffer();
   await write(tarFile, Bun.zstdDecompressSync(archive));
@@ -197,9 +201,9 @@ foreach ($path in @(${helpers.map(name => quotePowerShell(join(stagingDir, name)
   const signingArgs = process.env.windowsSigningThumbprint?.trim()
     ? [`/DwindowsSignCommand="${process.execPath}" "${join(import.meta.dirname, "signWindows.ts")}"`]
     : [];
-  await $`${makensis} /INPUTCHARSET UTF8 ${signingArgs} /DwebView2Dir=${webViewDir} /DrunningChecker=${runningChecker} /DupdateHelper=${updateHelper} /DruntimeDownloader=${runtimeDownloader} /DappIcon=${appIcon} /DappCompany=${brand.company} /DappVersion=${
+  await $`${makensis} /INPUTCHARSET UTF8 ${signingArgs} /DwebView2Dir=${webViewDir} /DrunningChecker=${runningChecker} /DupdateHelper=${updateHelper} /DruntimeDownloader=${runtimeDownloader} /DappIcon=${appIcon} /DappCompany=${brand.company} /DbrandInclude=${brandInclude} /DappVersion=${
     desktopConfig.app.version
-  } /DappArch=${process.arch} /DappIdentifier=${desktopConfig.app.identifier} /DappTar=${installerTar} /DappHash=${manifest.hash} /DoutputFile=${stagedOutputFile} /DinitializeInstallScript=${initializeInstallScript} ${join(installerDir, "installer.nsi")} /DappCopyright=${appCopyright}`;
+  } /DappArch=${process.arch} /DappIdentifier=${desktopConfig.app.identifier} /DappTar=${installerTar} /DappHash=${manifest.hash} /DoutputFile=${stagedOutputFile} /DinitializeInstallScript=${initializeInstallScript} ${join(installerDir, "installer.nsi")}`;
   await signWindows([stagedOutputFile]);
   renameSync(stagedOutputFile, outputFile);
   console.log(`NSIS 安装包：${outputFile}`);

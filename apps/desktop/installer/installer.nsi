@@ -7,7 +7,8 @@ ManifestDPIAware true
 SetFont "Microsoft YaHei UI" 9
 
 !define appName "天外来石"
-; ACT: 由 packageWindows.ts 传入 /DappCompany /DappCopyright。
+; ACT: appCompany 由 packageWindows.ts 以 /D 传入；appCopyright 含空格，改由同脚本生成的 brandInclude 包含文件提供。
+!include "${brandInclude}"
 VIProductVersion "${appVersion}.0"
 VIFileVersion "${appVersion}.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${appName}"
